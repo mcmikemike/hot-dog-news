@@ -1,0 +1,51 @@
+// 1. Set the Date
+const d = new Date();
+document.getElementById('current-date').innerText = d.toDateString().toUpperCase();
+
+// 2. Fetch Hot Dog News from Reddit
+async function getHotDogNews() {
+    try {
+        const response = await fetch("https://www.reddit.com/r/hotdogs/new.json");
+        const data = await response.json();
+        const posts = data.data.children;
+
+        // Set the Big Feature Square with the 1st post
+        const topStory = posts[0].data;
+        document.getElementById('feature-title').innerText = topStory.title;
+        document.getElementById('feature-author').innerText = "Reporting by: " + topStory.author;
+
+        // Fill the grid with the rest of the posts
+        const container = document.getElementById('news-list');
+        container.innerHTML = ""; // Clear loader
+
+        posts.slice(1, 13).forEach(post => {
+            const story = post.data;
+            const card = `
+                <div class="card">
+                    <h3>${story.title}</h3>
+                    <p>By ${story.author} • ${story.ups} Upvotes</p>
+                    <a href="https://reddit.com${story.permalink}" target="_blank">READ STORY →</a>
+                </div>
+            `;
+            container.innerHTML += card;
+        });
+    } catch (err) {
+        document.getElementById('feature-title').innerText = "Could not load hot dogs!";
+    }
+}
+
+// 3. Simple Weather (Static example - works without an API key for now)
+function getTemp() {
+    const temps = ["72°F", "68°F", "75°F", "81°F"];
+    const randomTemp = temps[Math.floor(Math.random() * temps.length)];
+    document.getElementById('weather-box').innerText = `🌡️ FRANKFURT: ${randomTemp} (Sunny for Grilling)`;
+}
+
+// 4. Toggle Mustard Mode
+function mustardMode() {
+    document.body.classList.toggle("mustard-theme");
+}
+
+// Start everything
+getHotDogNews();
+getTemp();

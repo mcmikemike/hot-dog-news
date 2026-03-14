@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hot Dog Daily | Global Frankfurter News</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="top-bar">
+        <span id="current-date"></span> • 
+        <span id="weather-box">🌡️ Loading Weather...</span> • 
+        <button onclick="mustardMode()" class="mustard-btn">Apply Mustard</button>
+    </div>
+
+    <header class="main-header">
+        <h1>HOT DOG DAILY</h1>
+        <p>Frankfurters · Glizzies · Sausages & Beyond</p>
+    </header>
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <span class="ticker-item">BREAKING: Mustard prices remain steady...</span>
+            <span class="ticker-item">LOCAL: New stand opens on 4th Street...</span>
+            <span class="ticker-item">TRENDING: Is a hot dog a sandwich? The debate continues...</span>
+            <span class="ticker-item">HOT: New Chicago-style recipe leaked online...</span>
+        </div>
+    </div>
+
+    <div id="feature-article">
+        <div class="feature-text">
+            <span class="category-tag">TOP STORY</span>
+            <h2 id="feature-title">Loading the latest link...</h2>
+            <p id="feature-author"></p>
+        </div>
+    </div>
+
+    <main id="news-list" class="news-grid">
+        </main>
+
+    <footer>
+        <p>&copy; 2026 Hot Dog Daily. Aggregated from r/hotdogs.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
