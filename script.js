@@ -1,37 +1,125 @@
-body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0; background-color: #f9f9f9; color: #333; transition: 0.3s; }
+// 1. Set the Date
+const d = new Date();
+document.getElementById('current-date').innerText = d.toDateString().toUpperCase();
 
-/* Mustard Mode Toggle */
-.mustard-theme { background-color: #ffdb58 !important; color: #4b3621 !important; }
-.mustard-theme .main-header { background-color: #ffeb99; border-bottom: 5px solid #e1ad01; }
-.mustard-theme .card { background: #fff9e6; border-color: #e1ad01; }
-
-/* Top Bar */
-.top-bar { background: #222; color: white; font-size: 11px; padding: 10px; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
-.mustard-btn { background: #e1ad01; border: none; color: white; padding: 2px 8px; cursor: pointer; border-radius: 3px; margin-left: 10px; font-size: 10px; }
-
-/* Header */
-.main-header { background: white; padding: 50px 20px; text-align: center; border-bottom: 5px solid #d32f2f; }
-.main-header h1 { font-size: 60px; margin: 0; letter-spacing: -3px; font-weight: 900; }
-
-/* News Ticker */
-.ticker-wrap { background: #d32f2f; overflow: hidden; white-space: nowrap; padding: 12px 0; }
-.ticker { display: inline-block; animation: marquee 25s linear infinite; color: white; font-weight: bold; font-size: 14px; }
-.ticker-item { padding: 0 60px; }
-@keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
-
-/* Big Feature Square */
-#feature-article {
-    width: 95%; max-width: 1100px; height: 450px; margin: 20px auto;
-    background: linear-gradient(transparent, rgba(0,0,0,0.9)), url('https://images.unsplash.com/photo-1541214113241-21578d2d9b62?q=80&w=2000');
-    background-size: cover; background-position: center;
-    display: flex; align-items: flex-end; border-radius: 8px; overflow: hidden;
+// Helper Function: Turns Reddit's weird timestamp into "2 hours ago"
+function getTimeAgo(unixSeconds) {
+    const seconds = Math.floor((new Date() - unixSeconds * 1000) / 1000);
+    let interval = seconds / 3600;
+    if (interval >= 1) return Math.floor(interval) + " hours ago";
+    interval = seconds / 60;
+    return Math.floor(interval) + " minutes ago";
 }
-.feature-text { padding: 30px; color: white; }
-.category-tag { background: #d32f2f; padding: 5px 10px; font-size: 12px; font-weight: bold; border-radius: 3px; }
 
-/* News Grid */
-.news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding: 20px; max-width: 1200px; margin: 0 auto; }
-.card { background: white; padding: 20px; border-bottom: 4px solid #ddd; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-.card h3 { margin-top: 0; font-size: 18px; line-height: 1.3; }
-.card a { color: #d32f2f; text-decoration: none; font-weight: bold; font-size: 14px; }
-footer { text-align: center; padding: 40px; color: #888; font-size: 12px; }
+// 2. Fetch Hot Dog News
+async function getHotDogNews() {
+    try {
+        const response = await fetch("https://www.reddit.com/r/hotdogs/new.json");
+        if (!response.ok) throw new Error("Reddit blocked the connection!");
+        
+        const data = await response.json();
+        const posts = data.data.children;
+
+        // Set the Big Feature Square (Post #1)
+        const topStory = posts[0].data;
+        document.getElementById('feature-title').innerText = topStory.title;
+        document.getElementById('feature-author').innerText = `By ${topStory.author} • ${getTimeAgo(topStory.created_utc)}`;
+
+        // Fill the Main Grid (Posts 2 through 7)
+        const grid = document.getElementById('news-list');
+        grid.innerHTML = ""; 
+
+        posts.slice(1, 13).forEach(post => {
+            const story = post.data;
+            const timeAgo = getTimeAgo(story.created_utc);
+            const card = `
+                <div class="card">
+                    <h3>${story.title}</h3>
+                    <p class="meta">By ${story.author} • ${timeAgo}</p>
+                    <a href="https://reddit.com${story.permalink}" target="_blank">READ STORY →</a>
+                </div>
+            `;
+            grid.innerHTML += card;
+        });
+
+        // Fill the Sidebar (Posts 13 through 18)
+        const sidebar = document.getElementById('sidebar-list');
+        sidebar.innerHTML = "";
+
+        posts.slice(13, 19).forEach(post => {
+            const story = post.data;
+            const listItem = `
+                <li>
+                    <a href="https://reddit.com${story.permalink}" target="_blank">${story.title}</a>
+                </li>
+            `;
+            sidebar.innerHTML += listItem;
+        });
+
+    } catch (err) {
+        console.log("Using backup hot dogs...", err);
+        // Backup Feature
+        document.getElementById('feature-title').innerText = "The Perfect Snap: A Deep Dive into Casings";
+        document.getElementById('feature-author').innerText = "By Chef Frank • 2 hours ago";
+        
+        // Backup Grid
+        document.getElementById('news-list').innerHTML = `
+            <div class="card"><h3>New York Style vs Chicago Style</h3><p class="meta">By MustardLover99 • 4 hours ago</p><a href="#">READ STORY →</a></div>
+            <div class="card"><h3>Is a Hot Dog a Sandwich?</h3><p class="meta">By BunIntended • 6 hours ago</p><a href="#">READ STORY →</a></div>
+            <div class="card"><h3>The Ultimate Guide to Relish</h3><p class="meta">By PickleKing • 8 hours ago</p><a href="#">READ STORY →</a></div>
+            <div class="card"><h3>Are Pretzel Buns Overrated?</h3><p class="meta">By DoughBoy • 12 hours ago</p><a href="#">READ STORY →</a></div>
+        `;
+
+        // Backup Sidebar
+        document.getElementById('sidebar-list').innerHTML = `
+            <li><a href="#">5 Ways to Elevate Your BBQ</a></li>
+            <li><a href="#">Review: Costco's $1.50 Combo</a></li>
+            <li><a href="#">The History of the Frankfurter</a></li>
+        `;
+    }
+}
+
+// 3. Simple Weather
+function getTemp() {
+    const temps = ["72°F", "68°F", "75°F", "81°F"];
+    const randomTemp = temps[Math.floor(Math.random() * temps.length)];
+    document.getElementById('weather-box').innerText = `🌡️ FRANKFURT: ${randomTemp}`;
+}
+
+// 4. Interactive Poll Logic
+function vote(choice) {
+    const resultText = document.getElementById('poll-result');
+    if (choice === 'Mustard!') {
+        resultText.innerText = "Correct. 87% agree.";
+    } else {
+        resultText.innerText = "Controversial choice. 13% agree.";
+    }
+}
+
+// 5. Toggle Mustard Mode
+function mustardMode() {
+    document.body.classList.toggle("mustard-theme");
+}
+
+// 6. Back to Top Button Logic
+const backToTopBtn = document.getElementById("back-to-top");
+
+window.onscroll = function() {
+    // If you scroll down 300px, show the button
+    if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+        backToTopBtn.classList.add("show");
+    } else {
+        backToTopBtn.classList.remove("show");
+    }
+};
+
+function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+// Start everything
+getHotDogNews();
+getTemp();

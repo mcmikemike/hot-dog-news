@@ -19,6 +19,16 @@
         <p>Frankfurters · Glizzies · Sausages & Beyond</p>
     </header>
 
+    <nav class="main-nav">
+        <ul>
+            <li class="active">All News</li>
+            <li>Chicago Style</li>
+            <li>Backyard Grilling</li>
+            <li>Condiment Crime</li>
+            <li>Reviews</li>
+        </ul>
+    </nav>
+
     <div class="ticker-wrap">
         <div class="ticker">
             <span class="ticker-item">BREAKING: Mustard prices remain steady...</span>
@@ -28,20 +38,46 @@
         </div>
     </div>
 
-    <div id="feature-article">
-        <div class="feature-text">
-            <span class="category-tag">TOP STORY</span>
-            <h2 id="feature-title">Loading the latest link...</h2>
-            <p id="feature-author"></p>
+    <div class="page-container">
+        
+        <div class="main-content">
+            <div id="feature-article">
+                <div class="feature-text">
+                    <span class="category-tag">TOP STORY</span>
+                    <h2 id="feature-title">Firing up the grill...</h2>
+                    <p id="feature-author"></p>
+                </div>
+            </div>
+
+            <h3 class="section-title">Latest Headlines</h3>
+            <main id="news-list" class="news-grid">
+                </main>
         </div>
+
+        <aside class="sidebar">
+            <div class="widget poll-widget">
+                <h3>Daily Debate</h3>
+                <p>What is the superior condiment?</p>
+                <button onclick="vote('Mustard!')" class="poll-btn mustard-vote">Mustard</button>
+                <button onclick="vote('Ketchup... I guess')" class="poll-btn ketchup-vote">Ketchup</button>
+                <p id="poll-result"></p>
+            </div>
+
+            <div class="widget">
+                <h3>Most Recent</h3>
+                <ul id="sidebar-list" class="sidebar-list">
+                    <li>Loading recent buzz...</li>
+                </ul>
+            </div>
+        </aside>
+
     </div>
 
-    <main id="news-list" class="news-grid">
-        </main>
-
     <footer>
-        <p>&copy; 2026 Hot Dog Daily. Aggregated from r/hotdogs.</p>
+        <p>&copy; 2026 Hot Dog Daily. Aggregated from public RSS feeds. All content belongs to its respective publishers.</p>
     </footer>
+
+    <button id="back-to-top" onclick="scrollToTop()" title="Go to top">↑</button>
 
     <script src="script.js"></script>
 </body>
